@@ -1,5 +1,8 @@
-name: Scoop package catalogue
-description: Generate a searchable static package recipe catalogue for GitHub Pages
+name: Scoop bucket catalogue
+description: Generate a searchable static catalogue for Scoop bucket manifests.
+branding:
+  icon: package
+  color: green
 inputs:
   repository:
     description: Public source repository URL

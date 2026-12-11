@@ -2,7 +2,7 @@
 
 Generate a searchable static website for your Scoop JSON manifest package recipe collection. Publish it on GitHub Pages or any static host; no hosted search service, package server or Go installation is needed by the action.
 
-**Consumer example (after deployment):** [maintainer's package catalogue](https://arran4.github.io/scoop-bucket/) · [source repository](https://github.com/arran4/scoop-bucket) · [deployment workflow](https://github.com/arran4/scoop-bucket/blob/main/.github/workflows/pages.yml)
+**Live example:** [maintainer's package catalogue](https://arran4.github.io/scoop-bucket/) · [source repository](https://github.com/arran4/scoop-bucket) · [deployment workflow](https://github.com/arran4/scoop-bucket/blob/main/.github/workflows/pages.yml)
 
 ## Quick start
 
@@ -59,7 +59,7 @@ PRs and manual branch runs build downloadable previews; only main deploys the pu
 
 ## Versions
 
-Use `@latest` to follow the latest verified stable release automatically. This is a maintained moving Git tag, not a built-in Actions keyword. For reproducible builds use `@v0.1.0` or another numbered release. The action downloads the matching GoReleaser archive and verifies its SHA-256 before extracting the binary. The template and site assets are embedded in the binary. No Go toolchain is installed by the action.
+Use `@latest` to follow the latest verified stable release automatically. This is a maintained moving Git tag, not a built-in Actions keyword. For reproducible builds use `@v0.1.1` or another numbered release. The action downloads the matching GoReleaser archive and verifies its SHA-256 before extracting the binary. The template and site assets are embedded in the binary. No Go toolchain is installed by the action.
 
 ## Inputs
 
