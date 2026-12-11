@@ -111,7 +111,7 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             tag="${GITHUB_REF#refs/tags/}"
           else
-            tag="${VERSION:-v0.1.0}"
+            tag="${VERSION:-v0.1.1}"
             if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -z "$VERSION" ]]; then
               echo "Supply an explicit version for release mode" >&2; exit 1
             fi
