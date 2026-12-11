@@ -31,5 +31,5 @@ header{border-bottom:3px solid #5685a2}h1{font-size:2.15rem}thead{background:#88
 <p><a href="packages.json">JSON catalogue</a> · <a href="sitemap.xml">Sitemap</a></p></main>
 <script>document.getElementById('query').addEventListener('input',e=>{const q=e.target.value.toLowerCase();for(const row of document.querySelectorAll('#packages tbody tr'))row.hidden=!row.textContent.toLowerCase().includes(q)});</script>
 {{end}}
-<footer>Generated from <a href="{{.Repository}}/tree/{{.Ref}}">repository revision {{.Ref}}</a>.</footer>
+<footer>Generated from <a href="{{.Repository}}/tree/{{.Ref}}">repository revision {{.Ref}}</a> using <a href="https://github.com/arran4/scoop-site-action">scoop-site-action</a> (<a href="https://github.com/arran4/scoop-site-action#quick-start">set up your own catalogue</a>).</footer>
 </body></html>
