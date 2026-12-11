@@ -1,0 +1,3 @@
+# Development guidance
+
+Follow the [canonical CI/CD reference](https://arran4.github.io/blog/post/2026/043-canonical-github-actions-ci-cd-super-reference/), [filesystem dependency guidance](https://arran4.github.io/blog/post/2026/007-go-fss-everywhere/) and [filesystem test fixture guidance](https://arran4.github.io/blog/post/2026/047-choosing-go-filesystem-test-fixtures/). Keep core generation pure with fs.FS input and in-memory output; filesystem writes belong at the action helper boundary. Prefer readable MapFS fixtures. Run gofmt, go test -race and go vet. Do not overwrite published version tags. This repository contains a composite action with an internal helper, not a public CLI; no generated subcommands are necessary.

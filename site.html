@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Package}}{{.Package.Name}} {{.Package.Version}} — {{else if .Group}}{{.Group.Name}} — {{end}}{{.Title}}</title>
+<meta name="description" content="{{if .Package}}{{.Package.Description}}{{else if .Group}}{{.Group.Name}} package versions{{else}}Browse {{.Kind}} package recipes and installation instructions.{{end}}">
+<style>
+:root{color-scheme:light dark;--line:#8885}body{font:16px/1.55 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1.5rem}header{border-bottom:1px solid var(--line);padding-bottom:1rem}nav{display:flex;gap:1rem;flex-wrap:wrap}a{color:inherit;text-decoration:underline;text-underline-offset:.15em}h1{line-height:1.2}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;border:1px solid var(--line);border-radius:.4rem}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.65rem;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th:first-child{width:25%}input{padding:.65rem;width:min(100%,32rem);box-sizing:border-box}footer{margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}code{overflow-wrap:anywhere}
+header{border-bottom:3px solid #5685a2}h1{font-size:2.15rem}thead{background:#8882}tbody tr:hover{background:#8881}main{min-height:55vh}input{border:1px solid #888;border-radius:.4rem}small{font-size:.65em;font-weight:400}th,td{word-break:break-word} @media(max-width:600px){body{padding:.75rem}table{font-size:.9rem}th,td{padding:.4rem}} 
+</style>
+</head>
+<body>
+<header><nav><a href="{{.Root}}">Packages</a><a href="{{.Repository}}">Repository</a><a href="{{.Docs}}">Getting started</a><a href="{{.Repository}}/issues">Packaging issues</a></nav></header>
+{{if .Package}}
+<main>{{with .Package}}
+<h1>{{.Name}} <small>{{.Version}}</small></h1><p>{{.Description}}</p>
+<nav><a href="../">All available versions</a>{{if .Homepage}}<a href="{{.Homepage}}">Upstream homepage</a>{{end}}{{if .Source}}<a href="{{.Source}}">Upstream source</a>{{end}}<a href="{{.Recipe}}">Recipe at this revision</a></nav>
+<h2>Install</h2><pre>{{.Install}}</pre>
+<h2>Update</h2><pre>{{.Update}}</pre>
+<h2>Remove</h2><pre>{{.Remove}}</pre>
+<h2>Declared package metadata</h2><p>Recipe metadata, not a verified installed-file inventory. Manifest scripts are not evaluated.</p>
+<table><tbody>{{range .Fields}}<tr><th scope="row">{{.Label}}</th><td>{{.Value}}</td></tr>{{end}}</tbody></table>
+{{end}}</main>
+{{else if .Group}}
+<main><h1>{{.Group.Name}}</h1><p>Versions present in this repository revision.</p><table><thead><tr><th>Version</th><th>Description</th></tr></thead><tbody>{{range .Group.Versions}}<tr><td><a href="{{$.Root}}packages/{{.ID}}/">{{.Version}}</a></td><td>{{.Description}}</td></tr>{{end}}</tbody></table></main>
+{{else}}
+<main><h1>{{.Title}}</h1><p>Browse this {{.Kind}} recipe collection. Add this bucket to Scoop to install applications.</p>
+<h2>Getting started</h2><pre>{{.Setup}}</pre><p>See the <a href="{{.Docs}}">full repository setup, prerequisites and installation instructions</a>.</p>
+<h2>Packages ({{len .Groups}})</h2><label for="query">Search packages</label><br><input id="query" type="search" placeholder="Name, version or description">
+<table id="packages"><thead><tr><th>Name</th><th>Version</th><th>Type / architecture</th><th>Description</th></tr></thead><tbody>{{range .Packages}}<tr><td><a href="{{$.Root}}packages/{{.ID}}/../">{{.Name}}</a></td><td><a href="{{$.Root}}packages/{{.ID}}/">{{.Version}}</a></td><td>{{.Platforms}}</td><td>{{.Description}}</td></tr>{{else}}<tr><td colspan="4">No package recipes published yet.</td></tr>{{end}}</tbody></table>
+<p><a href="packages.json">JSON catalogue</a> · <a href="sitemap.xml">Sitemap</a></p></main>
+<script>document.getElementById('query').addEventListener('input',e=>{const q=e.target.value.toLowerCase();for(const row of document.querySelectorAll('#packages tbody tr'))row.hidden=!row.textContent.toLowerCase().includes(q)});</script>
+{{end}}
+<footer>Generated from <a href="{{.Repository}}/tree/{{.Ref}}">repository revision {{.Ref}}</a>.</footer>
+</body></html>

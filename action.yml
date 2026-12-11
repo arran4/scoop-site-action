@@ -1,0 +1,78 @@
+name: Scoop package catalogue
+description: Generate a searchable static package recipe catalogue for GitHub Pages
+inputs:
+  repository:
+    description: Public source repository URL
+    default: ${{ github.server_url }}/${{ github.repository }}
+  ref:
+    description: Source revision for recipe links
+    default: ${{ github.sha }}
+  base-url:
+    description: Public site URL (including project subpath)
+    default: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+  source:
+    description: Recipe checkout relative to workspace
+    default: .
+  output:
+    description: Empty output directory relative to workspace
+    default: public
+  title:
+    description: Optional site title
+    default: ''
+  version:
+    description: Release tag to download; defaults to the action ref (latest resolves the latest stable release)
+    default: ''
+  binary-path:
+    description: Optional local executable for testing unreleased changes
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SOURCE: ${{ inputs.source }}
+        OUTPUT: ${{ inputs.output }}
+        REPOSITORY: ${{ inputs.repository }}
+        REF: ${{ inputs.ref }}
+        BASE_URL: ${{ inputs.base-url }}
+        TITLE: ${{ inputs.title }}
+        VERSION: ${{ inputs.version }}
+        ACTION_REF: ${{ github.action_ref }}
+        BINARY_PATH: ${{ inputs.binary-path }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        root="$(realpath "$GITHUB_WORKSPACE/$SOURCE")"
+        out="$(realpath -m "$GITHUB_WORKSPACE/$OUTPUT")"
+        [[ "$out" == "$GITHUB_WORKSPACE/"* && "$out" != "$root" ]] || { echo 'Output must be a separate workspace subdirectory'; exit 1; }
+        mkdir -p "$out"
+        [[ -z "$(find "$out" -mindepth 1 -print -quit)" ]] || { echo 'Output directory must be empty'; exit 1; }
+        tmp="$(mktemp -d)"
+        trap 'rm -rf "$tmp"' EXIT
+        if [[ -n "$BINARY_PATH" ]]; then
+          binary="$(realpath "$BINARY_PATH")"
+          [[ -x "$binary" ]]
+        else
+          version="${VERSION:-$ACTION_REF}"
+          if [[ "$version" == latest ]]; then
+            version="$(gh release view --repo arran4/scoop-site-action --json tagName --jq .tagName)"
+          fi
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Use @latest, an exact release tag, or supply version explicitly' >&2; exit 1; }
+          case "$(uname -m)" in
+            x86_64) arch=amd64 ;;
+            aarch64|arm64) arch=arm64 ;;
+            *) echo 'Unsupported runner architecture' >&2; exit 1 ;;
+          esac
+          [[ "$(uname -s)" == Linux ]] || { echo 'This action requires a Linux runner' >&2; exit 1; }
+          asset="scoop-site-action_${version#v}_linux_$arch.tar.gz"
+          gh release download "$version" --repo arran4/scoop-site-action --pattern "$asset" --pattern checksums.txt --dir "$tmp"
+          (
+            cd "$tmp"
+            awk -v name="$asset" '$2 == name {print}' checksums.txt > selected.sha256
+            test "$(wc -l < selected.sha256)" -eq 1
+            sha256sum -c selected.sha256
+            tar -xzf "$asset" scoop-site-action
+          )
+          binary="$tmp/scoop-site-action"
+        fi
+        "$binary" -repo "$root" -output "$out" -repository "$REPOSITORY" -ref "$REF" -base-url "$BASE_URL" -title "$TITLE"
