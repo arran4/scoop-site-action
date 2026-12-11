@@ -13,6 +13,20 @@ func TestManifest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	for name, content := range files {
+		if !strings.HasSuffix(name, ".html") {
+			continue
+		}
+		for _, want := range []string{
+			`href="https://github.com/arran4/scoop-site-action"`,
+			`href="https://github.com/arran4/scoop-site-action#quick-start"`,
+			`href="https://github.com/example/packages/tree/abc"`,
+		} {
+			if !strings.Contains(string(content), want) {
+				t.Errorf("%s: missing footer link %s", name, want)
+			}
+		}
+	}
 	page := string(files["packages/example/1.2/index.html"])
 	for _, want := range []string{"scoop bucket add", "64bit: hash", "abc", "tool.exe", "https://github.com/example/tool"} {
 		if !strings.Contains(page, want) {
