@@ -16,6 +16,10 @@ on:
         type: choice
         options: [build, release]
         default: build
+      download_preview:
+        description: Download rendered catalogue for manual inspection
+        type: boolean
+        default: false
       version:
         description: Explicit semver tag for release mode
         type: string
@@ -81,9 +85,11 @@ jobs:
           test -s public/packages/pull-packager/index.html
           test -n "$(find public/packages/pull-packager -mindepth 2 -name index.html -print -quit)"
       - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'build' && inputs.download_preview == true }}
         with:
           name: catalogue-preview
           path: public
+          retention-days: 1
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
